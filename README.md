@@ -4,16 +4,14 @@ Replication package for [PAPER SHORT TITLE] (ECON 650).
 
 ## Overview
 
-One paragraph: what paper is being replicated, what the original finds, and what
-this repository reproduces.
+This replication is based on the following paper: The Effect of Adolescent Experience on Labor Market Outcomes: The Case of Height. It is written by Nicoca Persico and Andrew Postlewaite of the University of Pennsylvania and Dan Silverman of the University of Michigan. This paper reviews earning potential in white men based on height. Using two main data sources, Britain's National Child Development Survey (NCDS) and America's National Longitudinal Survey of Youth (NLSY) the authors find a teen premium, where young men who are taller than their peers at age 16 are found to have increased earnings later in life. This replication only uses the NLSY79 data. 
 
-| Item | Detail |
-|---|---|
-| Original paper | [Author (Year), *Journal*](DOI or URL) |
-| Replicator(s) | [Your name] |
+
+| The Effect of Adolescent Experience on Labor Market Outcomes: The Case of Height | [Nicola Persico, Andrew Postlewaite, Dan Silverman (2004), *Journal of Political Economy* (https://doi.org/10.1086/422566) |
+| Replicator | Zachary Patterson |
 | Course | ECON 650 |
-| Last updated | [YYYY-MM-DD] |
-| Software | Stata [version] / R [version] |
+| Last updated | 2026-09-14 |
+| Software | Stata Version 19 |
 
 ## Repository structure
 
