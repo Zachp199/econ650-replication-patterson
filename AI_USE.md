@@ -13,6 +13,7 @@ This file documents any use of generative AI tools in producing this replication
 |---|---|---|---|
 
 | 2026-09-14 | Stata Version 19 | No AI was used |
+| 2026-10-01 | Stata Version 19 | No AI was used |
 | YYYY-MM-DD | e.g. ChatGPT (GPT-x) | e.g. debugging a `reshape` error in `01_import_clean.do` | e.g. re-ran on test data and checked row counts by hand |
 |  |  |  |  |
 

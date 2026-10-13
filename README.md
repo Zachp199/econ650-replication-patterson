@@ -1,6 +1,6 @@
 # econ650-replication
 
-Replication package for [PAPER SHORT TITLE] (ECON 650).
+Replication package for [Height on Labor Market Outcomes] (ECON 650).
 
 ## Overview
 
