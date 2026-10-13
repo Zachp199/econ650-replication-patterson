@@ -195,6 +195,7 @@ drop if inlist(sample_id, 9, 12)
 
 count
 ***N=11043
+***1643 deleted
 
 *2. Keep men only
 gen male = 1 if R0214800 == 1
@@ -204,6 +205,7 @@ keep if male ==1
 
 count
 ***N=5661
+***5382 deleted
 
 *3. Keep white respondents who are not Hispanic
 
@@ -213,6 +215,7 @@ keep if hispanic_black == 0
 
 count
 ***N=3048
+***2613 deleted
 
 
 *4. Keep those with height reported in both 1981 and 1985
@@ -221,6 +224,7 @@ keep if height_81 !=. & height_85 !=.
 
 count
 ***N=2281
+***767 deleted
 
 *5. Keep those with complete family background
 
@@ -228,6 +232,7 @@ keep if mother_yrsschooling !=. & mother_professional !=. & father_professional 
 
 count
 ***N=2000
+***281 deleted
 
 *6. Keep full time workers:more than 1,000 hours worked in the previous year
 
@@ -235,6 +240,7 @@ keep if full_time == 1
 
 count
 ***N=1615
+***385 deleted
 
 *7. Keep those with a valid 1996 wage
 
@@ -242,6 +248,7 @@ keep if tot_wage_yr !=. & tot_wage_yr <999999
 
 count
 ***N=1577
+***38 deleted
 
 ***********************************************************************
 **# 7. Split the sample at the median of adult height and compute the entries of the last two columns of Table 2, including the figures in parentheses. The asterisks marking significant differences between the two columns are not required.
