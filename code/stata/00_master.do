@@ -1,13 +1,13 @@
 * ============================================================
 * Project:  econ650-replication
 * File:     00_master.do
-* Author:   [Your name]
-* Created:  [YYYY-MM-DD]
+* Author:   Zachary Patterson
+* Created:  [2026-11-01]
 * Purpose:  Runs the full replication end to end.
 *
 * HOW TO RUN
 *   Open Stata, change directory to the repository root:
-*       cd "/path/to/econ650-replication"
+*       cd "C:\Users\zacha\OneDrive\Documents\GitHub\econ650-replication-patterson"
 *   Then,
 *       do "code/stata/00_master.do"
 *   Nothing else needs editing: every path below is relative to the root.
@@ -15,8 +15,9 @@
 
 clear all
 set more off
-version 17                    // set to your Stata version
-
+version 19                    // set to your Stata version
+cd "C:\Users\zacha\OneDrive\Documents\GitHub\econ650-replication-patterson"
+do "code/stata/00_master.do"
 * --- Project root -------------------------------------------------------
 * Globals (not locals) so the child do-files can see these paths.
 global root     "`c(pwd)'"
