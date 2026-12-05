@@ -38,9 +38,9 @@ mvdecode `r(varlist)', mv(-1 = .r \ -2 = .d \ -3 = .i \ ///
 tempfile analysis_sample channels
 save `analysis_sample'
 
-infile using "$data/raw/nlsy79_channels.dct", clear
+infile using "$raw/nlsy79_channels.dct", clear
 isid R0000100
-do "$data/raw/nlsy79_channels-value-labels.do"
+do "$raw/nlsy79_channels-value-labels.do"
 save `channels'
 
 use `analysis_sample', clear
@@ -273,7 +273,7 @@ summarize club_count, detail
 
 *** save cleaned analysis sample
 
-    save "$derived/analysis_sample.dta, replace
+    save "$derived/analysis_sample.dta", replace
 	
 *End
 
