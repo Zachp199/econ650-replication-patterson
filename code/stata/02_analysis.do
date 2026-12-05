@@ -5,7 +5,7 @@
 * Outputs:  $tables.tex (or .rtf / .csv)
 * ============================================================
 
-use $derived/analysis_sample, clear
+use "$derived/analysis_sample", clear
 
 
 *4: Construct average height of occupation, the column 2 regressor
