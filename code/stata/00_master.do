@@ -7,7 +7,7 @@
 *
 * HOW TO RUN
 *   Open Stata, change directory to the repository root:
-*       cd "C:\Users\zacha\OneDrive\Documents\GitHub\econ650-replication-patterson"
+*       "C:\Users\zacha\OneDrive\Documents\GitHub\econ650-replication-patterson"
 *   Then,
 *       do "code/stata/00_master.do"
 *   Nothing else needs editing: every path below is relative to the root.
