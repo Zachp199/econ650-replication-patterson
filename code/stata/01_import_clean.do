@@ -20,7 +20,8 @@
 **## - load the data and confirm the unit of observation
 
 * load data
-	infile using             "$raw\nlsy79_persico.dct", clear
+infile using "$raw/nlsy79_channels.dct", clear
+do "$raw/nlsy79_channels-value-labels.do"
 
 **********************************************************************
 **# 3. For each variable, convert every one of those codes to Stata missing (.)
@@ -190,7 +191,7 @@ count
 
 *7. Keep those with a valid 1996 wage
 
-keep if tot_wage_yr !missing()
+keep if !missing(tot_wage_yr)
 
 count
 ***N=1600
@@ -272,7 +273,7 @@ summarize club_count, detail
 
 *** save cleaned analysis sample
 
-    save "$derived, replace
+    save "$derived/analysis_sample.dta, replace
 	
 *End
 
