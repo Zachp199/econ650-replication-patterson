@@ -14,28 +14,13 @@
 
 * the global below is the only line you edit on your own machine;
 * every path under it is relative, so the do-file runs anywhere
-	global          course   "C:\Users\zacha\OneDrive\Documents\GitHub\econ650-replication-patterson"
-
-	global          data      "$course/data"
-	global          export    "$course/output"
-	global          logout    "$course/logs"
-
-* create the output folders if they do not already exist
-	cap mkdir       "$export"
-	cap mkdir       "$logout"
-	cap mkdir		"$data"
-
 
 **##- log
-
-* close any log left open by an earlier run, then open this one
-	cap log close   _all
-	log using       "$logout/template.log", text replace 
 
 **## - load the data and confirm the unit of observation
 
 * load data
-	infile using             "$data\raw\nlsy79_persico.dct", clear
+	infile using             "$raw\nlsy79_persico.dct", clear
 
 **********************************************************************
 **# 3. For each variable, convert every one of those codes to Stata missing (.)
@@ -287,7 +272,7 @@ summarize club_count, detail
 
 *** save cleaned analysis sample
 
-    save "C:\Users\zacha\OneDrive\Documents\GitHub\econ650-replication-patterson\data\derived\analysis_sample.dta", replace
+    save "$derived, replace
 	
 *End
 
