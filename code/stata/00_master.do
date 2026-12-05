@@ -16,11 +16,9 @@
 clear all
 set more off
 version 19                    // set to your Stata version
-cd "C:\Users\zacha\OneDrive\Documents\GitHub\econ650-replication-patterson"
-do "code/stata/00_master.do"
 * --- Project root -------------------------------------------------------
 * Globals (not locals) so the child do-files can see these paths.
-global root     "`c(pwd)'"
+global root "C:\Users\zacha\OneDrive\Documents\GitHub\econ650-replication-patterson"
 global raw      "$root/data/raw"
 global derived  "$root/data/derived"
 global tables   "$root/output/tables"
@@ -44,7 +42,7 @@ display "Run started: $S_DATE $S_TIME"
 * --- Pipeline -----------------------------------------------------------
 do "$code/01_import_clean.do"
 do "$code/02_analysis.do"
-do "$code/03_figures.do"
+**do "$code/03_figures.do"
 
 display "Run finished: $S_DATE $S_TIME"
 log close
