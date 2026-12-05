@@ -190,7 +190,7 @@ count
 
 *7. Keep those with a valid 1996 wage
 
-keep if tot_wage_yr !=. & tot_wage_yr <999999
+keep if tot_wage_yr !missing()
 
 count
 ***N=1600
