@@ -20,8 +20,8 @@
 **## - load the data and confirm the unit of observation
 
 * load data
-infile using "$raw/nlsy79_channels.dct", clear
-do "$raw/nlsy79_channels-value-labels.do"
+infile using "$raw/nlsy79_persico.dct", clear
+do "$raw/nlsy79_persico-value-labels.do"
 
 **********************************************************************
 **# 3. For each variable, convert every one of those codes to Stata missing (.)
