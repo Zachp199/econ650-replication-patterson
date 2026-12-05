@@ -78,6 +78,11 @@ ssc install estout, replace
 
 eststo clear
 
+*Adding in a binary to avoid values dropping out unnecessarily between variables
+
+mark est_sample
+markout est_sample ln_wage_hr height_85 height_81 occupation_height self_esteem athlete club_count AFQT yrsschooling age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional region
+
 reg ln_wage_hr height_85 height_81 age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region, vce(robust)
 eststo m1
 

@@ -38,6 +38,9 @@ mvdecode `r(varlist)', mv(-1 = .r \ -2 = .d \ -3 = .i \ ///
 tempfile analysis_sample channels
 save `analysis_sample'
 
+*Include to avoid errors with repetetive variables downloaded across datasets
+label drop _all
+
 infile using "$raw/nlsy79_channels.dct", clear
 isid R0000100
 do "$raw/nlsy79_channels-value-labels.do"
@@ -126,9 +129,8 @@ gen ln_wage_hr = ln(tot_wage_yr/tot_hr_yr) if full_time == 1 & tot_wage_yr > 0
 *Highest grade completed
 gen yrsschooling = R5166901
 
-*Region of Residence
+*Region of Residence (1979)
 rename R0216400 region 
-replace region=. if inlist(region, -1,-2,-3,-4,-5)
 
 
 ***********************************************************************
