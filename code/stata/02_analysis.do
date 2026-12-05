@@ -5,13 +5,8 @@
 * Outputs:  $tables.tex (or .rtf / .csv)
 * ============================================================
 
-use "C:\Users\zacha\OneDrive\Documents\GitHub\econ650-replication-patterson\data\derived\analysis_sample.dta", clear
+use $derived, clear
 
-if "$root" == "" {
-    global root    "`c(pwd)'"
-    global derived "$root/data/derived"
-    global tables  "$root/output/tables"
-}
 
 *4: Construct average height of occupation, the column 2 regressor
 
