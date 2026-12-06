@@ -3,7 +3,7 @@
 **********************************************************************
 
 * course:          econ 650
-* assignment:      PSet #2
+* assignment:      PSet #3
 * created on:      October 1 2026
 * created by:      ZP
 * edited on:       October 1 2026
@@ -68,7 +68,7 @@ replace R0481600 = floor(R0481600/100)*12 + mod(R0481600,100)
 gen mother_yrsschooling = R0006500
 
 * OCCUPATION OF LONGEST JOB IN 1978, R'S MOTHER/STEPMOTHER
-gen mother_professional = 100 * inrange(R0002200,1,195) ///
+gen mother_professional = inrange(R0002200,1,195) ///
     if !missing(R0002200) | R0002200 == .v
 
 *DID MOTHER/STEPMOTHER WORK > 35 HOURS PER WEEK IN 1978?
@@ -79,7 +79,7 @@ replace mother_ft = 0 if R0007000 == 1
 gen father_yrsschooling = R0007900
 
 *OCCUPATION OF LONGEST JOB IN 1978, R'S FATHER/STEPFATHER
-gen father_professional = 100 * inrange(R0002500,1,195) ///
+gen father_professional = inrange(R0002500,1,195) ///
     if !missing(R0002500) | R0002500 == .v
 
 *DID FATHER/STEPFATHER WORK > 35 HOURS PER WEEK IN 1978?
@@ -129,8 +129,8 @@ gen ln_wage_hr = ln(tot_wage_yr/tot_hr_yr) if full_time == 1 & tot_wage_yr > 0
 *Highest grade completed
 gen yrsschooling = R5166901
 
-*Region of Residence (1979)
-rename R0216400 region 
+*Region of Residence (1996)
+rename R5166500 region 
 
 
 ***********************************************************************
@@ -203,75 +203,37 @@ count
 **# Channels Variables Cleaning & Construction
 *********************************************************************
 *self esteem variables
-foreach var of varlist R0303500-R0304400 {
-    replace `var' = . if inlist(`var', -1, -2, -3, -4, -5)
-}
-
+	rename          R0304410 self_esteem
+	lab var         self_esteem "rosenberg self-esteem score, 1980"
+replace self_esteem =. if inrange(self_esteem,-5,-1)
 *Military AFQT percentile score variable
 replace R0618200 =. if inlist(R0618200, -1,-2,-3,-4,-5)
 gen AFQT = R0618200
 
-*Club Variables
-foreach var of varlist R1216400 R1216500 R1216600 R1216700 R1216900 R1217100 {
-    gen club_`var' = .
-    replace club_`var' = 1 if `var' > 0 & !missing(`var')
-    replace club_`var' = 0 if `var' == -4
-	replace club_`var' =. if inlist(`var',-1,-2,-3,-5)
-}
+
+* each item carries one code if the respondent chose that activity and a
+* valid skip otherwise, so a man who answered the block at all has a zero
+* rather than a missing for every activity he did not choose
+	gen byte        hs_asked = 0
+	foreach v in R1216400 R1216500 R1216600 R1216700 R1216800 ///
+	             R1216900 R1217000 R1217100 R1217200 {
+		qui: replace    hs_asked = 1 if `v' >= 0
+	} 
+	count if        hs_asked == 1
 
 
 
 *Athletics Variable
+gen byte        athlete = (R1216800 == 5) if hs_asked
 
-replace R1216800 =. if inlist(R1216800, -1,-2,-3,-5 ) 
-replace R1216800 = 0 if R1216800 == -4
-replace R1216800 = 1 if R1216800 == 5
-rename R1216800 athlete 
-
-*Construction of Self Esteem Variable
-
-
-* 1. Initialize cleaned variables as missing
-foreach v of varlist R0303500-R0304400 {
-    gen self_esteem_`v' = .
-}
-
-* 2. Positively worded items (1=Strongly Agree to 4=Strongly Disagree)
-replace self_esteem_R0303500 = R0303500 if inrange(R0303500,1,4)
-replace self_esteem_R0303600 = R0303600 if inrange(R0303600,1,4)
-replace self_esteem_R0303800 = R0303800 if inrange(R0303800,1,4)
-replace self_esteem_R0304000 = R0304000 if inrange(R0304000,1,4)
-replace self_esteem_R0304100 = R0304100 if inrange(R0304100,1,4)
-
-* 3. Negatively worded items (excluding negative missing codes)
-replace self_esteem_R0303700 = R0303700 if inrange(R0303700,1,4)
-replace self_esteem_R0303900 = R0303900 if inrange(R0303900,1,4)
-replace self_esteem_R0304200 = R0304200 if inrange(R0304200,1,4)
-replace self_esteem_R0304300 = R0304300 if inrange(R0304300,1,4)
-replace self_esteem_R0304400 = R0304400 if inrange(R0304400,1,4)
-
-* 4. Compute composite score and require all 10 valid items
-egen self_esteem = rowtotal(self_esteem_R0303500-self_esteem_R0304400)
-egen n_valid = rownonmiss(self_esteem_R0303500-self_esteem_R0304400)
-replace self_esteem = . if n_valid < 10
-drop n_valid
-
-tab self_esteem, missing
-summarize self_esteem, detail
-summarize
 *Construction of Club Variables
 
-egen club_count = rowtotal(club_R1216400 club_R1216500 ///
-    club_R1216600 club_R1216700 club_R1216900 ///
-    club_R1217100)
+gen byte        club_count = (R1216400 == 1) + (R1216500 == 2) + ///
+	                           (R1216600 == 3) + (R1216700 == 4) + ///
+	                           (R1216900 == 6) + (R1217100 == 8) ///
+	                    if hs_asked
+	lab var         club_count "number of non-athletic, non-vocational hs clubs"
 
-egen club_valid = rownonmiss(club_R1216400 club_R1216500 ///
-    club_R1216600 club_R1216700 club_R1216900 ///
-    club_R1217100)
-
-replace club_count = . if club_valid < 6
-tab club_count, missing
-summarize club_count, detail
 
 *** save cleaned analysis sample
 

@@ -72,36 +72,55 @@ label values occupation_cat occupation_lbl
 
 tab occupation_cat, missing
 
-ssc install estout, replace
+**********************************************************************
+**# parental occupation: keep as a control, not a restriction
+**********************************************************************
+
+* an unknown parental occupation is set to zero and flagged with its own
+* indicator, so the respondent stays in the sample. a valid skip (no paid
+* work) was already coded zero in 01_import_clean.do
+foreach p in mother father {
+    gen byte    `p'_prof_miss = missing(`p'_professional)
+    replace     `p'_professional = 0 if `p'_prof_miss == 1
+}
+
+count if mother_prof_miss == 1
+*** respondents with mother's occupation unknown
+count if father_prof_miss == 1
+*** respondents with father's occupation unknown
 
 *Table Regressions
 
 eststo clear
 
-*Adding in a binary to avoid values dropping out unnecessarily between variables
+* one estimation sample for all seven columns
+mark    est_sample
+markout est_sample ln_wage_hr height_85 height_81 occupation_height ///
+        self_esteem athlete club_count AFQT yrsschooling age ///
+        mother_yrsschooling father_yrsschooling siblingcount region
 
-mark est_sample
-markout est_sample ln_wage_hr height_85 height_81 occupation_height self_esteem athlete club_count AFQT yrsschooling age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional region
+tab est_sample
+*** observations in the common estimation sample
 
-reg ln_wage_hr height_85 height_81 age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region, vce(robust)
+reg ln_wage_hr height_85 height_81 age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region if est_sample == 1, vce(robust)
 eststo m1
 
-reg ln_wage_hr height_85 height_81 occupation_height age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region, vce(robust)
+reg ln_wage_hr height_85 height_81 occupation_height age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region if est_sample == 1, vce(robust)
 eststo m2
 
-reg ln_wage_hr height_85 height_81 self_esteem age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region, vce(robust)
+reg ln_wage_hr height_85 height_81 self_esteem age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region if est_sample == 1, vce(robust)
 eststo m3
 
-reg ln_wage_hr height_85 height_81 athlete club_count age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region, vce(robust)
+reg ln_wage_hr height_85 height_81 athlete club_count age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region if est_sample == 1, vce(robust)
 eststo m4
 
-reg ln_wage_hr height_85 height_81 AFQT age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region, vce(robust)
+reg ln_wage_hr height_85 height_81 AFQT age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region if est_sample == 1, vce(robust)
 eststo m5
 
-reg ln_wage_hr height_85 height_81 yrsschooling age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region, vce(robust)
+reg ln_wage_hr height_85 height_81 yrsschooling age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region if est_sample == 1, vce(robust)
 eststo m6
 
-reg ln_wage_hr height_85 height_81 occupation_height self_esteem athlete club_count AFQT yrsschooling age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region, vce(robust)
+reg ln_wage_hr height_85 height_81 occupation_height self_esteem athlete club_count AFQT yrsschooling age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region if est_sample == 1, vce(robust)
 eststo m7
 
 
