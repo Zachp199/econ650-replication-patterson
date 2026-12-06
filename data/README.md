@@ -67,6 +67,11 @@ From the variable search bar input the following reference numbers (RN) correspo
 | 41 | PARTICIPATED IN OTHER TYPE OF HIGH SCHOOL CLUBS - OTHER | R12171.00 | 1984 |
 | 42 | HIGHEST GRADE COMPLETED AS OF MAY 1 SURVEY YEAR (REVISED) | R51669.01 | 1996 |
 | 43 | OCCUPATION (CENSUS 3 DIGIT, 70 CODES) (ALL) JOB #01 | R52706.00 | 1996 |
+| 44 | HEALTH LIMIT KIND OF WORK R CAN DO? | R00480.00 | 1979 |
+| 45 | HEALTH LIMIT AMOUNT OF WORK R CAN DO? | R00481.00 | 1979 |
+| 46 | WEIGHT (POUNDS) | R04817.00 | 1981 |
+| 47 | WEIGHT (POUNDS) | R17740.00 | 1985 |
+
 
 All variables should be added to the tagset, which is the running selection. Open the Review Selected Variables tab and ensure all variables are present. One the save/download tab save the tagset to your account. Go to Advanced Download and request the Stata dictionary file  and the codebook of selected variables. Select the comma delimited data file. Name the extract and download.Unzip or save the files into `data/raw/` under exactly the names in the table above. Do not rename them and do not edit them.
 
