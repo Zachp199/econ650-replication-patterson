@@ -72,8 +72,8 @@ gen mother_professional = inrange(R0002200,1,195) ///
     if !missing(R0002200) | R0002200 == .v
 
 *DID MOTHER/STEPMOTHER WORK > 35 HOURS PER WEEK IN 1978?
-gen mother_ft = 1 if R0007000 == 2
-replace mother_ft = 0 if R0007000 == 1
+gen mother_ft = 1 if R0007000 == 1
+replace mother_ft = 0 if R0007000 == 2
 
 *HIGHEST GRADE COMPLETED BY R'S FATHER (1979)
 gen father_yrsschooling = R0007900
@@ -83,8 +83,8 @@ gen father_professional = inrange(R0002500,1,195) ///
     if !missing(R0002500) | R0002500 == .v
 
 *DID FATHER/STEPFATHER WORK > 35 HOURS PER WEEK IN 1978?
-gen father_ft = 1 if R0008400 == 2
-replace father_ft = 0 if R0008400 == 1
+gen father_ft = 1 if R0008400 == 1
+replace father_ft = 0 if R0008400 == 2
 
 *NUMBER OF SIBLINGS
 gen siblingcount = R0009100

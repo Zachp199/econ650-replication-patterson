@@ -1,8 +1,8 @@
 # ============================================================
 # Project:  econ650-replication
 # File:     00_master.R
-# Author:   [Your name]
-# Created:  [YYYY-MM-DD]
+# Author:   [Zachary Patterson]
+# Created:  [2026-11-27]
 # Purpose:  Runs the full replication end to end.
 #
 # HOW TO RUN
@@ -17,7 +17,9 @@ rm(list = ls())
 options(stringsAsFactors = FALSE, scipen = 999)
 set.seed(20260813)   # any simulation/bootstrap must be reproducible
 
+
 # --- Project root -------------------------------------------------------
+setwd("C:/Users/zacha/OneDrive/Documents/GitHub/econ650-replication-patterson")
 root <- getwd()
 if (!file.exists(file.path(root, "code", "r", "00_master.R"))) {
   stop("Working directory is not the repository root. ",
@@ -32,8 +34,11 @@ paths <- list(
   code    = file.path(root, "code", "r")
 )
 
+dir.create(paths$tables, recursive = TRUE, showWarnings = FALSE)
+dir.create(paths$figures, recursive = TRUE, showWarnings = FALSE)
 # --- Packages -----------------------------------------------------------
-pkgs <- c("data.table", "fixest", "ggplot2", "modelsummary")
+pkgs <- c("haven", "data.table", "fixest", "ggplot2", "modelsummary",
+          "flextable", "officer")
 missing <- setdiff(pkgs, rownames(installed.packages()))
 if (length(missing)) {
   stop("Missing packages: ", paste(missing, collapse = ", "),
@@ -47,9 +52,8 @@ sink(file.path(root, "output", "replication_log.txt"), split = TRUE)
 message("Run started: ", Sys.time())
 
 # --- Pipeline -----------------------------------------------------------
-source(file.path(paths$code, "01_import_clean.R"))
-source(file.path(paths$code, "02_analysis.R"))
-source(file.path(paths$code, "03_figures.R"))
+source(file.path(paths$code, "01_analysis.R"))
+source(file.path(paths$code, "02_figures.R"))
 
 message("Run finished: ", Sys.time())
 print(sessionInfo())   # record versions for reproducibility
