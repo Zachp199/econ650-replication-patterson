@@ -19,7 +19,6 @@ set.seed(20260813)   # any simulation/bootstrap must be reproducible
 
 
 # --- Project root -------------------------------------------------------
-setwd("C:/Users/zacha/OneDrive/Documents/GitHub/econ650-replication-patterson")
 root <- getwd()
 if (!file.exists(file.path(root, "code", "r", "00_master.R"))) {
   stop("Working directory is not the repository root. ",

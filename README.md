@@ -10,8 +10,8 @@ This replication is based on the following paper: The Effect of Adolescent Exper
 | The Effect of Adolescent Experience on Labor Market Outcomes: The Case of Height | [Nicola Persico, Andrew Postlewaite, Dan Silverman (2004), *Journal of Political Economy* (https://doi.org/10.1086/422566) |
 | Replicator | Zachary Patterson |
 | Course | ECON 650 |
-| Last updated | 2026-09-14 |
-| Software | Stata Version 19 |
+| Last updated | 2026-12-07 |
+| Software | Stata Version 19; R (packages: haven, data.table, fixest, ggplot2, modelsummary, flextable, officer) |
 
 ## Repository structure
 
@@ -25,8 +25,8 @@ econ650-replication/
 │   ├── raw/                <- original, never edited (not tracked by git)
 │   └── derived/            <- analysis-ready files built by the code (not tracked)
 ├── code/
-│   ├── stata/              <- 00_master.do runs everything
-│   └── r/                  <- 00_master.R runs everything
+│   ├── stata/              <- 00_master.do builds the data (run first)
+│   └── r/                  <- 00_master.R runs the tables and figures (run second)
 ├── output/
 │   ├── tables/             <- generated tables (not tracked)
 │   └── figures/            <- generated figures (not tracked)
@@ -39,23 +39,39 @@ econ650-replication/
 
 1. Clone this repository.
 2. Place the raw data files in `data/raw/`.
-3. Run **one** of the following from the repository root:
+3. Install the R packages if needed:
 
-**Stata**
+```r
+install.packages(c("haven", "data.table", "fixest", "ggplot2",
+                   "modelsummary", "flextable", "officer"))
+```
+
+4. Run **both** master scripts from the repository root, **Stata first**. The R
+   code has no cleaning step: it reads `data/derived/analysis_sample.dta`, which
+   only the Stata code builds.
+
+**Step 1: Stata**
 
 ```stata
 do "code/stata/00_master.do"
 ```
 
-**R**
+This runs, in order:
+1. `01_import_clean.do`: imports the NLSY79 extract, applies the sample
+   restrictions and saves `data/derived/analysis_sample.dta`
+2. `02_analysis.do`: Stata estimation and tables
+
+**Step 2: R**
 
 ```r
 source("code/r/00_master.R")
 ```
 
-Both master scripts set the working directory to the repository root and run
-`01_import_clean` → `02_analysis` → `03_figures` in order. All outputs are
-written to `output/`. Expected runtime: [X minutes].
+This runs, in order:
+1. `01_analysis.R`: Table 5 panel B and Table 6 (`output/tables/`)
+2. `02_figures.R`: Figure 1 (`output/figures/`)
+
+All outputs are written to `output/`. Expected runtime: [2 minutes].
 
 ## Conventions
 

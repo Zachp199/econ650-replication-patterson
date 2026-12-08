@@ -72,17 +72,32 @@ some step, that step is where the problem is.
 
 | # | Rule | Reason (given or inferred) | N remaining | Source in paper |
 |---|---|---|---|---|
-| 0 | Start: full extract as downloaded |12686 | | |
-| 1 |Drop the supplemental oversample of economically disadvantaged whites |Given: this group was dropped from the survey after 1990, so it has no adult wages in 1996 |11043 |p. 1025, fn. 8 |
-| 2 |Keep men only |Given: to avoid confounding the height effect with gender discrimination |5661 |p. 1025, 1027 |
-| 3 |Keep white respondents who are not Hispanic |Given: to avoid confounding the height effect with race discrimination |3048 |p. 1025, 1027 |
-| 4 |Keep those with height reported in both 1981 and 1985 |Inferred : equation (1) needs both heights for every observation |2281 |p. 1025; Table 1 note, p. 1026 |
-| 5 |Keep those with complete family background|Inferred : these are controls in every Table 3 specification. After this step N = 2,063 |2000 |table 1 note,p. 1026; Table 2 (931 + 1,132) |
-| 6 |Keep full time workers:more than 1,000 hours worked in the previous year |nferred : hourly wages of part time workers are noisier and reflect a labor supply choice. The paper reports results are robust to including them |1615 |p. 1029, fn. 13; Table 3 notes |
-| 7 |Keep those with a valid 1996 wage |nferred : the outcome has to be observed. |1577 | Table 3, NLSY columns|
+| 0 | Start: full extract as downloaded | | 12686 | |
+| 1 |Drop the supplemental oversample of economically disadvantaged whites |Given: this group was dropped from the survey after 1990, so it has no adult wages in 1996 |9763 |p. 1025, fn. 8 |
+| 2 |Keep men only |Given: to avoid confounding the height effect with gender discrimination |4837 |p. 1025, 1027 |
+| 3 |Keep white respondents who are not Hispanic |Given: to avoid confounding the height effect with race discrimination |2439 |p. 1025, 1027 |
+| 4 |Keep those with height reported in both 1981 and 1985 |Inferred : equation (1) needs both heights for every observation |2215 |p. 1025; Table 1 note, p. 1026 |
+| 5 |Keep those with complete family background|Inferred : these are controls in every Table 3 specification |2017 |table 1 note,p. 1026; Table 2 (931 + 1,132) |
+
+### Further Restrictions
+
+The sample above (N = 2,017) is the one compared with the paper's 2,063.
+`01_import_clean.do` then applies two more restrictions, which the wage
+regressions need. The saved `derived/analysis_sample.dta` therefore has 1,600
+observations.
+
+| # | Rule | Reason (given or inferred) | N remaining | Source in paper |
+|---|---|---|---|---|
+| 6 | Keep full-time workers: more than 1,000 hours worked in the past calendar year (1996 survey) | Inferred: ln(wage per hour) is built only for full-time workers | 1638 | |
+| 7 | Keep those with a valid 1996 wage | Inferred: the wage is the dependent variable | 1600 | |
+
+The regressions in `code/r/01_analysis.R` also drop any observation missing a
+regressor. In the current `analysis_sample.dta`, 1,430 observations have every
+regressor.
+
 **Final N reported in the paper:**
 2063
 **Final N obtained here:**
-1577
+2017
 **If these differ, explain where and why:**
-There is a significant disparity between N values likely due to issues in obtaining the correct occupation data for fathers and mothers in the dataset. There appears to be a discrepancy with occupation groupings and whether certain occupation missing values should be dropped.
+The small difference can be accounted to access differences in data sources. 

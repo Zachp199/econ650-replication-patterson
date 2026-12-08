@@ -1,0 +1,1398 @@
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\zacha\OneDrive\Documents\GitHub\econ650-replication-patterson/logs/template.log
+  log type:  text
+ opened on:  12 Nov 2026, 21:02:25
+
+. 
+. **## - load the data and confirm the unit of observation
+. 
+. * load data
+.         infile using             "$data\raw\nlsy79_persico.dct", clear
+
+infile dictionary {
+  R0000100 "ID# (1-12686) 79"
+  R0000500 "DATE OF BIRTH - YR 79"
+  R0002200 "OCC OF ADLT FEM IN HH 3D @ AGE 14 79"
+  R0002500 "OCC OF ADLT MALE IN HH 3D @ AGE 14 79"
+  R0006500 "HGC BY RS MOTHER 79"
+  R0007000 "MOTHER/STEP WRK > 35 HRS/WK 78 79"
+  R0007900 "HGC BY RS FATHER 79"
+  R0008400 "FATHER/STEP WRK > 35 HRS/WK 78 79"
+  R0009100 "# OF SIBS 79"
+  R0173600 "SAMPLE ID  79 INT"
+  R0214700 "RACL/ETHNIC COHORT /SCRNR 79"
+  R0214800 "SEX OF R 79"
+  R0216400 "REGION OF CURRENT RESIDENCE 79"
+  R0481600 "HEIGHT OF R 81"
+  R1773900 "HEIGHT OF R 85"
+  R5166500 "REGION OF RESIDENCE 96"
+  R5166700 "MARITAL STATUS 96"
+  R5166901 "HIGHEST GRADE COMPLTD (REV) 96"
+  R5167000 "AGE AT INTERVIEW DATE 96"
+  R5167100 "HRS WRKD IN PAST CAL YR 96"
+  R5167600 "HRS WRKD SINCE LAST INT 96"
+  R5221800 "HGHST GRADE/YR COMPLTD & GOT CREDIT 96"
+  R5626201 "AMT OF R'S WAGES/SALARY/TIPS (PCY) 96"
+}
+
+(12,686 observations read)
+
+. 
+. **********************************************************************
+. **# 3. For each variable, convert every one of those codes to Stata missing (.)
+. **********************************************************************
+. 
+. ds
+R0000100  R0002200  R0006500  R0007900  R0009100  R0214700  R0216400  R1773900  R5166700  R5167000  R5167600  R5626201
+R0000500  R0002500  R0007000  R0008400  R0173600  R0214800  R0481600  R5166500  R5166901  R5167100  R5221800
+
+. mvdecode `r(varlist)', mv(-1 = .r \ -2 = .d \ -3 = .i \ ///
+>                            -4 = .v \ -5 = .n)
+    R0002200: 6497 missing values generated
+    R0002500: 3874 missing values generated
+    R0006500: 808 missing values generated
+    R0007000: 5539 missing values generated
+    R0007900: 1806 missing values generated
+    R0008400: 3562 missing values generated
+    R0009100: 18 missing values generated
+    R0216400: 239 missing values generated
+    R0481600: 543 missing values generated
+    R1773900: 1823 missing values generated
+    R5166500: 4162 missing values generated
+    R5166700: 4050 missing values generated
+    R5166901: 4050 missing values generated
+    R5167000: 4050 missing values generated
+    R5167100: 4112 missing values generated
+    R5167600: 4102 missing values generated
+    R5221800: 11866 missing values generated
+    R5626201: 4420 missing values generated
+
+.                          
+.                                                  
+. *********************************************************************** 
+. **# 4. merge with channels variables
+. *********************************************************************** 
+. tempfile analysis_sample channels
+
+. save `analysis_sample'
+file C:\Users\zacha\AppData\Local\Temp\ST_5744_000001.tmp saved as .dta format
+
+. 
+. infile using "$data/raw/nlsy79_channels.dct", clear
+
+infile dictionary {
+  R0000100 "ID# (1-12686) 79"
+  R0303500 "ROSENBERG SELF ESTEEM AM A PERSON OF WORTH 80"
+  R0303600 "ROSENBERG SELF ESTEEM HAVE #GOOD QUALITIES 80"
+  R0303700 "ROSENBERG SELF ESTEEM INCL FEEL AM FAILURE 80"
+  R0303800 "ROSENBERG SELF ESTEEM AS CAPABLE AS OTHERS 80"
+  R0303900 "ROSENBERG SELF ESTEEM FEEL NOT MUCH PROUD 80"
+  R0304000 "ROSENBERG SELF ESTEEM HAVE POSITIVE ATTITUDE 80"
+  R0304100 "ROSENBERG SELF ESTEEM SATISFIED W/MYSELF 80"
+  R0304200 "ROSENBERG SELF ESTEEM WISH > SELF-RESPECT 80"
+  R0304300 "ROSENBERG SELF ESTEEM FEEL USELESS @ TIMES 80"
+  R0304400 "ROSENBERG SELF ESTEEM THINK NO GOOD @ ALL 80"
+  R0481600 "HEIGHT OF R 81"
+  R0618200 "PROFILES AFQT PRCTILE SCORE-80 81"
+  R1216400 "PARTCPTD O-TYP CLUB COMMUNITY YTH ORG 84"
+  R1216500 "PARTCPTD O-TYP CLUB SCHL-SPON HOBBY 84"
+  R1216600 "PARTCPTD O-TYP CLUB STUDENT GOVT 84"
+  R1216700 "PARTCPTD O-TYP CLUB YRBK/PAPER 84"
+  R1216800 "PARTCPTD O-TYP CLUB ATHLETICS 84"
+  R1216900 "PARTCPTD O-TYP CLUB PERFORMANCE ARTS 84"
+  R1217100 "PARTCPTD O-TYP CLUB OTHER 84"
+  R1773900 "HEIGHT OF R 85"
+  R5166901 "HIGHEST GRADE COMPLTD (REV) 96"
+  R5270600 "OCCUPATION (70 CODES) ALL JOB #1 96"
+}
+
+(12,686 observations read)
+
+. isid R0000100
+
+. do "$data/raw/nlsy79_channels-value-labels.do"
+
+. 
+. 
+. label define vlR0303500 1 "STRONGLY AGREE" 2 "AGREE" 3 "DISAGREE" 4 "STRONGLY DISAGREE" 
+
+. label values R0303500 vlR0303500
+
+. 
+. label define vlR0303600 1 "STRONGLY AGREE" 2 "AGREE" 3 "DISAGREE" 4 "STRONGLY DISAGREE" 
+
+. label values R0303600 vlR0303600
+
+. 
+. label define vlR0303700 1 "STRONGLY AGREE" 2 "AGREE" 3 "DISAGREE" 4 "STRONGLY DISAGREE" 
+
+. label values R0303700 vlR0303700
+
+. 
+. label define vlR0303800 1 "STRONGLY AGREE" 2 "AGREE" 3 "DISAGREE" 4 "STRONGLY DISAGREE" 
+
+. label values R0303800 vlR0303800
+
+. 
+. label define vlR0303900 1 "STRONGLY AGREE" 2 "AGREE" 3 "DISAGREE" 4 "STRONGLY DISAGREE" 
+
+. label values R0303900 vlR0303900
+
+. 
+. label define vlR0304000 1 "STRONGLY AGREE" 2 "AGREE" 3 "DISAGREE" 4 "STRONGLY DISAGREE" 
+
+. label values R0304000 vlR0304000
+
+. 
+. label define vlR0304100 1 "STRONGLY AGREE" 2 "AGREE" 3 "DISAGREE" 4 "STRONGLY DISAGREE" 
+
+. label values R0304100 vlR0304100
+
+. 
+. label define vlR0304200 1 "STRONGLY AGREE" 2 "AGREE" 3 "DISAGREE" 4 "STRONGLY DISAGREE" 
+
+. label values R0304200 vlR0304200
+
+. 
+. label define vlR0304300 1 "STRONGLY AGREE" 2 "AGREE" 3 "DISAGREE" 4 "STRONGLY DISAGREE" 
+
+. label values R0304300 vlR0304300
+
+. 
+. label define vlR0304400 1 "STRONGLY AGREE" 2 "AGREE" 3 "DISAGREE" 4 "STRONGLY DISAGREE" 
+
+. label values R0304400 vlR0304400
+
+. 
+. label define vlR0481600 0 "0" 1 "1 TO 99" 100 "100 TO 199" 200 "200 TO 299" 300 "300 TO 399" 400 "400 TO 499" 500 "500 TO 599" 600 "600 TO 699" 700 "700 TO 799" 800 "800 TO 899" 900 "900 TO 999" 1000 "1000 TO 9999999: 1000+
+> " 
+
+. label values R0481600 vlR0481600
+
+. 
+. label define vlR1216400 1 "COMMUNITY YOUTH ORGANIZATION" 
+
+. label values R1216400 vlR1216400
+
+. 
+. label define vlR1216500 2 "SCHOOL SPONSORED HOBBY OR SUBJECT MATTER CLUBS" 
+
+. label values R1216500 vlR1216500
+
+. 
+. label define vlR1216600 3 "STUDENT COUNCIL, GOVERNMENT" 
+
+. label values R1216600 vlR1216600
+
+. 
+. label define vlR1216700 4 "STAFF OF SCHOOL YEARBOOK OR NEWSPAPER" 
+
+. label values R1216700 vlR1216700
+
+. 
+. label define vlR1216800 5 "ATHLETICS, CHEERLEADING, PEP CLUBS" 
+
+. label values R1216800 vlR1216800
+
+. 
+. label define vlR1216900 6 "BAND, DRAMA, ORCHESTRA" 
+
+. label values R1216900 vlR1216900
+
+. 
+. label define vlR1217100 8 "OTHER" 
+
+. label values R1217100 vlR1217100
+
+. 
+. label define vlR1773900 0 "0" 1 "1 TO 9" 10 "10 TO 19" 20 "20 TO 29" 30 "30 TO 39" 40 "40 TO 49" 50 "50 TO 59" 60 "60 TO 69" 70 "70 TO 79" 80 "80 TO 89" 90 "90 TO 99" 100 "100 TO 9999999: 100+" 
+
+. label values R1773900 vlR1773900
+
+. 
+. label define vlR5166901 0 "NONE" 93 "PRE-KINDERGARTEN" 94 "KINDERGARTEN" 1 "1ST GRADE" 2 "2ND GRADE" 3 "3RD GRADE" 4 "4TH GRADE" 5 "5TH GRADE" 6 "6TH GRADE" 7 "7TH GRADE" 8 "8TH GRADE" 9 "9TH GRADE" 10 "10TH GRADE" 11 "11TH
+>  GRADE" 12 "12TH GRADE" 13 "1ST YEAR COLLEGE" 14 "2ND YEAR COLLEGE" 15 "3RD YEAR COLLEGE" 16 "4TH YEAR COLLEGE" 17 "5TH YEAR COLLEGE" 18 "6TH YEAR COLLEGE" 19 "7TH YEAR COLLEGE" 20 "8TH YEAR COLLEGE OR MORE" 95 "UNGRADED" 
+
+. label values R5166901 vlR5166901
+
+. 
+. label define vlR5270600 1 "1 TO 195: PROFESSIONAL,TECHNICAL AND KINDRED" 201 "201 TO 245: MANAGERS,OFFICIALS AND PROPRIETORS" 260 "260 TO 285: SALES WORKERS" 301 "301 TO 395: CLERICAL AND KINDRED" 401 "401 TO 575: CRAFTSMEN
+> ,FOREMEN AND KINDRED" 580 "580 TO 590: ARMED FORCES" 601 "601 TO 715: OPERATIVES AND KINDRED" 740 "740 TO 785: LABORERS, EXCEPT FARM" 801 "801 TO 802: FARMERS AND FARM MANAGERS" 821 "821 TO 824: FARM LABORERS AND FOREMAN" 9
+> 01 "901 TO 965: SERVICE WORKERS, EXCEPT PRIVATE HOUSEHOLD" 980 "980 TO 984: PRIVATE HOUSEHOLD" 0 "0: NONE" 990 "990: OCCUPATION NOT REPORTED" 995 "995 TO 996: NEVER WORKED/DID NOT WORK DURING THAT PERIOD" 
+
+. label values R5270600 vlR5270600
+
+. 
+. /* Crosswalk for Reference number & Question name
+>  * Uncomment and edit this RENAME statement to rename variables for ease of use.
+>  * This command does not guarantee uniqueness
+>  */
+.   /* *start* */
+. /*
+>   rename R0000100 CASEID_1979
+>   rename R0303500 ROSENBERG_ESTEEM_000001_1980   // ROSENBERG_ESTEEM~000001
+>   rename R0303600 ROSENBERG_ESTEEM_000002_1980   // ROSENBERG_ESTEEM~000002
+>   rename R0303700 ROSENBERG_ESTEEM_000003_1980   // ROSENBERG_ESTEEM~000003
+>   rename R0303800 ROSENBERG_ESTEEM_000004_1980   // ROSENBERG_ESTEEM~000004
+>   rename R0303900 ROSENBERG_ESTEEM_000005_1980   // ROSENBERG_ESTEEM~000005
+>   rename R0304000 ROSENBERG_ESTEEM_000006_1980   // ROSENBERG_ESTEEM~000006
+>   rename R0304100 ROSENBERG_ESTEEM_000007_1980   // ROSENBERG_ESTEEM~000007
+>   rename R0304200 ROSENBERG_ESTEEM_000008_1980   // ROSENBERG_ESTEEM~000008
+>   rename R0304300 ROSENBERG_ESTEEM_000009_1980   // ROSENBERG_ESTEEM~000009
+>   rename R0304400 ROSENBERG_ESTEEM_000010_1980   // ROSENBERG_ESTEEM~000010
+>   rename R0481600 HEALTH_HEIGHT_1981   // HEALTH-HEIGHT
+>   rename R0618200 AFQT_1_1981   // AFQT-1
+>   rename R1216400 SCHOOL_46_000001_1984   // SCHOOL-46_000001
+>   rename R1216500 SCHOOL_46_000002_1984   // SCHOOL-46_000002
+>   rename R1216600 SCHOOL_46_000003_1984   // SCHOOL-46_000003
+>   rename R1216700 SCHOOL_46_000004_1984   // SCHOOL-46_000004
+>   rename R1216800 SCHOOL_46_000005_1984   // SCHOOL-46_000005
+>   rename R1216900 SCHOOL_46_000006_1984   // SCHOOL-46_000006
+>   rename R1217100 SCHOOL_46_000008_1984   // SCHOOL-46_000008
+>   rename R1773900 HEALTH_HEIGHT_1985   // HEALTH-HEIGHT
+>   rename R5166901 HGCREV96_1996
+>   rename R5270600 OCCALL_EMP_01_1996   // OCCALL-EMP.01
+> */
+.   /* *end* */
+. 
+. /* To convert variable names to lower case;
+>  * without a specified variable list will convert all variables in the dataset to lower case
+>  */
+. /* rename *, lower */
+. 
+end of do-file
+
+. save `channels'
+file C:\Users\zacha\AppData\Local\Temp\ST_5744_000002.tmp saved as .dta format
+
+. 
+. use `analysis_sample', clear
+
+. merge 1:1 R0000100 using `channels', keep(master match) gen(_merge_channels)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            12,686  (_merge_channels==3)
+    -----------------------------------------
+
+. tab _merge_channels
+
+   Matching result from |
+                  merge |      Freq.     Percent        Cum.
+------------------------+-----------------------------------
+            Matched (3) |     12,686      100.00      100.00
+------------------------+-----------------------------------
+                  Total |     12,686      100.00
+
+. assert _merge_channels == 3
+
+. drop _merge_channels
+
+. 
+. **********************************************************************
+. **# 5. Put the two height variables on the same scale. One of the two rounds is not recorded the way you would expect, which you will see the moment you summarize them raw.
+. **********************************************************************
+. summarize R0481600 R1773900
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+    R0481600 |     12,143    519.3541    37.76115        400        611
+    R1773900 |     10,863    67.08147    4.109428         48         81
+
+. 
+. replace R0481600 = floor(R0481600/100)*12 + mod(R0481600,100)
+(12,686 real changes made, 543 to missing)
+
+. 
+. ***********************************************************************
+. **# 6. Construct every variable that appears as a row of Table 2, including the wage, which is defined in footnote 13 and is not a survey question. Read the notes under Table 2 before you start. Pay attention to how the num
+> bers for ln(wage per hour) and Divorced or separated were created
+. *********************************************************************
+. 
+. 
+. *HIGHEST GRADE COMPLETED BY R'S MOTHER (1979)
+. gen mother_yrsschooling = R0006500
+(808 missing values generated)
+
+. 
+. * OCCUPATION OF LONGEST JOB IN 1978, R'S MOTHER/STEPMOTHER
+. gen mother_professional = 100 * inrange(R0002200,1,195) ///
+>     if !missing(R0002200) | R0002200 == .v
+(385 missing values generated)
+
+. 
+. *DID MOTHER/STEPMOTHER WORK > 35 HOURS PER WEEK IN 1978?
+. gen mother_ft = 1 if R0007000 == 2
+(10,662 missing values generated)
+
+. replace mother_ft = 0 if R0007000 == 1
+(5,123 real changes made)
+
+. 
+. *HIGHEST GRADE COMPLETED BY R'S FATHER (1979)
+. gen father_yrsschooling = R0007900
+(1,806 missing values generated)
+
+. 
+. *OCCUPATION OF LONGEST JOB IN 1978, R'S FATHER/STEPFATHER
+. gen father_professional = 100 * inrange(R0002500,1,195) ///
+>     if !missing(R0002500) | R0002500 == .v
+(720 missing values generated)
+
+. 
+. *DID FATHER/STEPFATHER WORK > 35 HOURS PER WEEK IN 1978?
+. gen father_ft = 1 if R0008400 == 2
+(12,244 missing values generated)
+
+. replace father_ft = 0 if R0008400 == 1
+(8,682 real changes made)
+
+. 
+. *NUMBER OF SIBLINGS
+. gen siblingcount = R0009100
+(18 missing values generated)
+
+. 
+. *TOTAL INCOME FROM WAGES AND SALARY IN PAST CALENDAR YEAR (1996)
+. gen tot_wage_yr = R5626201
+(4,420 missing values generated)
+
+. 
+. *SAMPLE IDENTIFICATION CODE
+. gen sample_id = R0173600  
+
+. 
+. *HEIGHT OF R (1981)
+. gen height_81 = R0481600 
+(543 missing values generated)
+
+. 
+. *HEIGHT OF R (1985)
+. gen height_85 = R1773900
+(1,823 missing values generated)
+
+. 
+. *Marital Status (1996)
+. 
+.         gen             byte ever_married = 100 * (R5166700 != 0) if !missing(R5166700)
+(4,050 missing values generated)
+
+.         lab var         ever_married "ever married (%)"
+
+. 
+. *Divorced or Separated variable (1996)
+. gen byte divorced_separated = 100 * inlist(R5166700,2,3) ///
+>     if !missing(R5166700) & R5166700 != 0
+(6,113 missing values generated)
+
+. 
+. *AGE OF R AT INTERVIEW DATE
+. 
+. gen age = 1996 - (1900 + R0000500)
+
+. 
+. *NUMBER OF HOURS WORKED IN PAST CALENDAR YEAR (1996) 
+. 
+. gen tot_hr_yr = R5167100
+(4,112 missing values generated)
+
+. 
+. *FULL TIME DUMMY VARIABLE
+. gen full_time = 1 if R5167100>1000 & R5167100<9999999
+(6,295 missing values generated)
+
+. replace full_time = 0 if R5167100<=1000
+(2,183 real changes made)
+
+. 
+. *log of hourly wage
+. 
+. gen ln_wage_hr = ln(tot_wage_yr/tot_hr_yr) if full_time == 1 & tot_wage_yr > 0
+(6,688 missing values generated)
+
+. 
+. *Highest grade completed
+. gen yrsschooling = R5166901
+(4,050 missing values generated)
+
+. 
+. *Region of Residence
+. rename R0216400 region 
+
+. replace region=. if inlist(region, -1,-2,-3,-4,-5)
+(0 real changes made)
+
+. 
+. 
+. ***********************************************************************
+. **# 6. Apply the sample restrictions in the order you listed them in Problem Set 1, one block per restriction, each with a *** comment recording how many observations were dropped and how many remain.
+. ***********************************************************************
+. count
+  12,686
+
+. ***N=12,686
+. 
+. 
+. *1. Drop the supplemental oversample of economically disadvantaged whites
+. 
+. drop if inlist(sample_id, 9, 12)
+(1,643 observations deleted)
+
+. drop if inrange(sample_id, 15,20)
+(1,280 observations deleted)
+
+. 
+. count
+  9,763
+
+. ***N=9763
+. ***2923 deleted
+. 
+. *2. Keep men only
+. gen male = 1 if R0214800 == 1
+(4,926 missing values generated)
+
+. replace male = 0 if R0214800 == 2
+(4,926 real changes made)
+
+. 
+. keep if male ==1
+(4,926 observations deleted)
+
+. 
+. count
+  4,837
+
+. ***N=4837
+. ***4926 deleted
+. 
+. *3. Keep white respondents who are not Hispanic
+. 
+. gen hispanic_black = 1 if inlist(R0214700,1,2)
+(2,439 missing values generated)
+
+. replace hispanic_black = 0 if R0214700 == 3
+(2,439 real changes made)
+
+. keep if hispanic_black == 0
+(2,398 observations deleted)
+
+. 
+. count
+  2,439
+
+. ***N=2439
+. ***2613 deleted
+. 
+. 
+. *4. Keep those with height reported in both 1981 and 1985
+. 
+. keep if !missing(height_81, height_85)
+(224 observations deleted)
+
+. 
+. count
+  2,215
+
+. ***N=2215
+. ***224 deleted
+. 
+. *5. Keep those with complete family background
+. 
+. keep if !missing(mother_yrsschooling, ///
+>     father_yrsschooling, siblingcount)
+(198 observations deleted)
+
+.         
+. *6. Keep full time workers:more than 1,000 hours worked in the previous year
+. 
+. keep if full_time == 1
+(379 observations deleted)
+
+. 
+. count
+  1,638
+
+. ***N=1638
+. ***577 deleted
+. 
+. *7. Keep those with a valid 1996 wage
+. 
+. keep if tot_wage_yr !=. & tot_wage_yr <999999
+(38 observations deleted)
+
+. 
+. count
+  1,600
+
+. ***N=1600
+. ***38 deleted
+.         
+. ***********************************************************************
+. **# Channels Variables Cleaning & Construction
+. *********************************************************************
+. *self esteem variables
+. foreach var of varlist R0303500-R0304400 {
+  2.     replace `var' = . if inlist(`var', -1, -2, -3, -4, -5)
+  3. }
+(27 real changes made, 27 to missing)
+(28 real changes made, 28 to missing)
+(27 real changes made, 27 to missing)
+(27 real changes made, 27 to missing)
+(28 real changes made, 28 to missing)
+(29 real changes made, 29 to missing)
+(27 real changes made, 27 to missing)
+(30 real changes made, 30 to missing)
+(27 real changes made, 27 to missing)
+(28 real changes made, 28 to missing)
+
+. 
+. *Military AFQT percentile score variable
+. replace R0618200 =. if inlist(R0618200, -1,-2,-3,-4,-5)
+(48 real changes made, 48 to missing)
+
+. gen AFQT = R0618200
+(48 missing values generated)
+
+. 
+. *Club Variables
+. foreach var of varlist R1216400 R1216500 R1216600 R1216700 R1216900 R1217100 {
+  2.     gen club_`var' = .
+  3.     replace club_`var' = 1 if `var' > 0 & !missing(`var')
+  4.     replace club_`var' = 0 if `var' == -4
+  5.         replace club_`var' =. if inlist(`var',-1,-2,-3,-5)
+  6. }
+(1,600 missing values generated)
+(210 real changes made)
+(1,369 real changes made)
+(0 real changes made)
+(1,600 missing values generated)
+(178 real changes made)
+(1,401 real changes made)
+(0 real changes made)
+(1,600 missing values generated)
+(197 real changes made)
+(1,382 real changes made)
+(0 real changes made)
+(1,600 missing values generated)
+(178 real changes made)
+(1,401 real changes made)
+(0 real changes made)
+(1,600 missing values generated)
+(286 real changes made)
+(1,293 real changes made)
+(0 real changes made)
+(1,600 missing values generated)
+(50 real changes made)
+(1,529 real changes made)
+(0 real changes made)
+
+. 
+. 
+. 
+. *Athletics Variable
+. 
+. replace R1216800 =. if inlist(R1216800, -1,-2,-3,-5 ) 
+(21 real changes made, 21 to missing)
+
+. replace R1216800 = 0 if R1216800 == -4
+(753 real changes made)
+
+. replace R1216800 = 1 if R1216800 == 5
+(826 real changes made)
+
+. rename R1216800 athlete 
+
+. 
+. *Construction of Self Esteem Variable
+. 
+. 
+. * 1. Initialize cleaned variables as missing
+. foreach v of varlist R0303500-R0304400 {
+  2.     gen self_esteem_`v' = .
+  3. }
+(1,600 missing values generated)
+(1,600 missing values generated)
+(1,600 missing values generated)
+(1,600 missing values generated)
+(1,600 missing values generated)
+(1,600 missing values generated)
+(1,600 missing values generated)
+(1,600 missing values generated)
+(1,600 missing values generated)
+(1,600 missing values generated)
+
+. 
+. * 2. Positively worded items (1=Strongly Agree to 4=Strongly Disagree)
+. replace self_esteem_R0303500 = R0303500 if inrange(R0303500,1,4)
+(1,573 real changes made)
+
+. replace self_esteem_R0303600 = R0303600 if inrange(R0303600,1,4)
+(1,572 real changes made)
+
+. replace self_esteem_R0303800 = R0303800 if inrange(R0303800,1,4)
+(1,573 real changes made)
+
+. replace self_esteem_R0304000 = R0304000 if inrange(R0304000,1,4)
+(1,571 real changes made)
+
+. replace self_esteem_R0304100 = R0304100 if inrange(R0304100,1,4)
+(1,573 real changes made)
+
+. 
+. * 3. Negatively worded items (excluding negative missing codes)
+. replace self_esteem_R0303700 = R0303700 if inrange(R0303700,1,4)
+(1,573 real changes made)
+
+. replace self_esteem_R0303900 = R0303900 if inrange(R0303900,1,4)
+(1,572 real changes made)
+
+. replace self_esteem_R0304200 = R0304200 if inrange(R0304200,1,4)
+(1,570 real changes made)
+
+. replace self_esteem_R0304300 = R0304300 if inrange(R0304300,1,4)
+(1,573 real changes made)
+
+. replace self_esteem_R0304400 = R0304400 if inrange(R0304400,1,4)
+(1,572 real changes made)
+
+. 
+. * 4. Compute composite score and require all 10 valid items
+. egen self_esteem = rowtotal(self_esteem_R0303500-self_esteem_R0304400)
+
+. egen n_valid = rownonmiss(self_esteem_R0303500-self_esteem_R0304400)
+
+. replace self_esteem = . if n_valid < 10
+(35 real changes made, 35 to missing)
+
+. drop n_valid
+
+. 
+. tab self_esteem, missing
+
+self_esteem |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         15 |          2        0.12        0.12
+         16 |          1        0.06        0.19
+         17 |          4        0.25        0.44
+         18 |          5        0.31        0.75
+         19 |         20        1.25        2.00
+         20 |         42        2.62        4.62
+         21 |         70        4.38        9.00
+         22 |        177       11.06       20.06
+         23 |        284       17.75       37.81
+         24 |        283       17.69       55.50
+         25 |        369       23.06       78.56
+         26 |        168       10.50       89.06
+         27 |         75        4.69       93.75
+         28 |         42        2.62       96.38
+         29 |         18        1.12       97.50
+         30 |          5        0.31       97.81
+          . |         35        2.19      100.00
+------------+-----------------------------------
+      Total |      1,600      100.00
+
+. summarize self_esteem, detail
+
+                         self_esteem
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%           19             15
+ 5%           21             15
+10%           22             16       Obs               1,565
+25%           23             17       Sum of wgt.       1,565
+
+50%           24                      Mean            24.0115
+                        Largest       Std. dev.      2.025066
+75%           25             30
+90%           26             30       Variance       4.100891
+95%           27             30       Skewness      -.2822899
+99%           29             30       Kurtosis       3.922988
+
+. summarize
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+    R0000100 |      1,600    3368.974    2577.979          6      12139
+    R0000500 |      1,600    60.72313    2.216875         57         64
+    R0002200 |        779    481.0308    291.1796          1        984
+    R0002500 |      1,353    428.6726    249.0013          1        965
+    R0006500 |      1,600    12.07563     2.37243          0         20
+-------------+---------------------------------------------------------
+    R0007000 |        967    1.385729    .4870189          1          2
+    R0007900 |      1,600    12.38813    3.305573          0         20
+    R0008400 |      1,423    1.021785    .1460321          1          2
+    R0009100 |      1,600    2.908125    1.850831          0         12
+    R0173600 |      1,600     1.07375    .2614453          1          2
+-------------+---------------------------------------------------------
+    R0214700 |      1,600           3           0          3          3
+    R0214800 |      1,600           1           0          1          1
+      region |      1,577    2.344959     .960628          1          4
+    R0481600 |      1,600    70.36375    2.847192         55         79
+    R1773900 |      1,600    70.65687    2.794686         60         80
+-------------+---------------------------------------------------------
+    R5166500 |      1,590     2.45283    .9650801          1          4
+    R5166700 |      1,600     1.07625    .8259009          0          6
+    R5166901 |      1,600    13.67875    2.548207          7         20
+    R5167000 |      1,600    34.71187    2.251839         31         39
+    R5167100 |      1,600    2450.046    657.5938       1008       6524
+-------------+---------------------------------------------------------
+    R5167600 |      1,599    4613.984    1446.671          0      20559
+    R5221800 |        102    15.58824    2.611297          8         20
+    R5626201 |      1,600     38798.6    28664.75          0     138775
+    R0303500 |      1,573     1.47171    .5193404          1          4
+    R0303600 |      1,572     1.56743     .512015          1          3
+-------------+---------------------------------------------------------
+    R0303700 |      1,573    3.547362    .5466306          1          4
+    R0303800 |      1,573     1.61157    .5466003          1          4
+    R0303900 |      1,572    3.479644    .5918762          1          4
+    R0304000 |      1,571    1.663908    .5543939          1          4
+    R0304100 |      1,573    1.784488      .56168          1          4
+-------------+---------------------------------------------------------
+    R0304200 |      1,570    2.903822    .7533554          1          4
+    R0304300 |      1,573    2.805467    .7676975          1          4
+    R0304400 |      1,572    3.169847    .7592631          1          4
+    R0618200 |      1,552    55.62307    27.84887          1         99
+    R1216400 |      1,600   -3.355625    1.697338         -5          1
+-------------+---------------------------------------------------------
+    R1216500 |      1,600   -3.344375    1.894868         -5          2
+    R1216600 |      1,600       -3.15    2.308047         -5          3
+    R1216700 |      1,600   -3.121875    2.523093         -5          4
+     athlete |      1,579    .5231159    .4996236          0          1
+    R1216900 |      1,600   -2.224375    3.839856         -5          6
+-------------+---------------------------------------------------------
+    R1217100 |      1,600   -3.636875    2.093802         -5          8
+    R5270600 |      1,600     405.145    263.4894         -4        995
+mother_yrs~g |      1,600    12.07563     2.37243          0         20
+mother_pro~l |      1,558    7.702182    26.67117          0        100
+   mother_ft |        967    .3857291    .4870189          0          1
+-------------+---------------------------------------------------------
+father_yrs~g |      1,600    12.38813    3.305573          0         20
+father_pro~l |      1,517    14.30455    35.02347          0        100
+   father_ft |      1,423     .021785    .1460321          0          1
+siblingcount |      1,600    2.908125    1.850831          0         12
+ tot_wage_yr |      1,600     38798.6    28664.75          0     138775
+-------------+---------------------------------------------------------
+   sample_id |      1,600     1.07375    .2614453          1          2
+   height_81 |      1,600    70.36375    2.847192         55         79
+   height_85 |      1,600    70.65687    2.794686         60         80
+ever_married |      1,600        82.5    38.00859          0        100
+divorced_s~d |      1,320    15.75758    36.44808          0        100
+-------------+---------------------------------------------------------
+         age |      1,600    35.27687    2.216875         32         39
+   tot_hr_yr |      1,600    2450.046    657.5938       1008       6524
+   full_time |      1,600           1           0          1          1
+  ln_wage_hr |      1,554    2.616534    .6384043  -2.091864   4.488168
+yrsschooling |      1,600    13.67875    2.548207          7         20
+-------------+---------------------------------------------------------
+        male |      1,600           1           0          1          1
+hispanic_b~k |      1,600           0           0          0          0
+        AFQT |      1,552    55.62307    27.84887          1         99
+club~1216400 |      1,579    .1329956    .3396775          0          1
+club~1216500 |      1,579    .1127296    .3163621          0          1
+-------------+---------------------------------------------------------
+club~1216600 |      1,579    .1247625    .3305541          0          1
+club~1216700 |      1,579    .1127296    .3163621          0          1
+club~1216900 |      1,579    .1811273    .3852456          0          1
+club~1217100 |      1,579    .0316656    .1751637          0          1
+self~0303500 |      1,573     1.47171    .5193404          1          4
+-------------+---------------------------------------------------------
+self~0303600 |      1,572     1.56743     .512015          1          3
+self~0303700 |      1,573    3.547362    .5466306          1          4
+self~0303800 |      1,573     1.61157    .5466003          1          4
+self~0303900 |      1,572    3.479644    .5918762          1          4
+self~0304000 |      1,571    1.663908    .5543939          1          4
+-------------+---------------------------------------------------------
+self~0304100 |      1,573    1.784488      .56168          1          4
+self~0304200 |      1,570    2.903822    .7533554          1          4
+self~0304300 |      1,573    2.805467    .7676975          1          4
+self~0304400 |      1,572    3.169847    .7592631          1          4
+ self_esteem |      1,565     24.0115    2.025066         15         30
+
+. *Construction of Club Variables
+. 
+. egen club_count = rowtotal(club_R1216400 club_R1216500 ///
+>     club_R1216600 club_R1216700 club_R1216900 ///
+>     club_R1217100)
+
+. 
+. egen club_valid = rownonmiss(club_R1216400 club_R1216500 ///
+>     club_R1216600 club_R1216700 club_R1216900 ///
+>     club_R1217100)
+
+. 
+. replace club_count = . if club_valid < 6
+(21 real changes made, 21 to missing)
+
+. tab club_count, missing
+
+ club_count |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |        914       57.12       57.12
+          1 |        374       23.38       80.50
+          2 |        185       11.56       92.06
+          3 |         75        4.69       96.75
+          4 |         25        1.56       98.31
+          5 |          6        0.38       98.69
+          . |         21        1.31      100.00
+------------+-----------------------------------
+      Total |      1,600      100.00
+
+. summarize club_count, detail
+
+                         club_count
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%            0              0
+ 5%            0              0
+10%            0              0       Obs               1,579
+25%            0              0       Sum of wgt.       1,579
+
+50%            0                      Mean           .6960101
+                        Largest       Std. dev.      .9987587
+75%            1              5
+90%            2              5       Variance       .9975189
+95%            3              5       Skewness       1.533357
+99%            4              5       Kurtosis       5.037048
+
+. 
+. *** save cleaned analysis sample
+. 
+.     save "C:\Users\zacha\OneDrive\Documents\GitHub\econ650-replication-patterson\data\derived\analysis_sample.dta", replace
+(file C:\Users\zacha\OneDrive\Documents\GitHub\econ650-replication-patterson\data\derived\analysis_sample.dta not found)
+file C:\Users\zacha\OneDrive\Documents\GitHub\econ650-replication-patterson\data\derived\analysis_sample.dta saved
+
+.         
+. *End
+. 
+. 
+. 
+. 
+. 
+end of do-file
+
+. do "C:\Users\zacha\AppData\Local\Temp\STD5744_000011.tmp"
+
+. * ============================================================
+. * File:     02_analysis.do
+. * Purpose:  Estimation and tables.
+. * Inputs:   $derived/analysis_sample.dta
+. * Outputs:  $tables.tex (or .rtf / .csv)
+. * ============================================================
+. 
+. use "$derived/sample_data.dta", clear
+file /data/derived/sample_data.dta not found
+r(601);
+
+end of do-file
+
+r(601);
+
+. do "C:\Users\zacha\AppData\Local\Temp\STD5744_000012.tmp"
+
+. * ============================================================
+. * File:     02_analysis.do
+. * Purpose:  Estimation and tables.
+. * Inputs:   $derived/analysis_sample.dta
+. * Outputs:  $tables.tex (or .rtf / .csv)
+. * ============================================================
+. 
+. use "$derived/analysis_sample.dta", clear
+file /data/derived/analysis_sample.dta not found
+r(601);
+
+end of do-file
+
+r(601);
+
+. do "C:\Users\zacha\AppData\Local\Temp\STD5744_000013.tmp"
+
+. * ============================================================
+. * File:     02_analysis.do
+. * Purpose:  Estimation and tables.
+. * Inputs:   $derived/analysis_sample.dta
+. * Outputs:  $tables.tex (or .rtf / .csv)
+. * ============================================================
+. 
+. use "$derived/analysis_sample", clear
+file /data/derived/analysis_sample.dta not found
+r(601);
+
+end of do-file
+
+r(601);
+
+. do "C:\Users\zacha\AppData\Local\Temp\STD5744_000014.tmp"
+
+. * ============================================================
+. * File:     02_analysis.do
+. * Purpose:  Estimation and tables.
+. * Inputs:   $derived/analysis_sample.dta
+. * Outputs:  $tables.tex (or .rtf / .csv)
+. * ============================================================
+. 
+. use "C:\Users\zacha\OneDrive\Documents\GitHub\econ650-replication-patterson\data\derived\analysis_sample.dta", clear
+
+. 
+. if "$root" == "" {
+.     global root    "`c(pwd)'"
+.     global derived "$root/data/derived"
+.     global tables  "$root/output/tables"
+. }
+
+. 
+. *4: Construct average height of occupation, the column 2 regressor
+. 
+. *** construct occupation categories from NLSY79 codes
+. *** construct 12 occupation categories
+. 
+. cap drop occupation_cat
+
+. gen occupation_cat = .
+(1,600 missing values generated)
+
+. 
+. replace occupation_cat = 1  if inrange(R5270600, 1, 195)
+(324 real changes made)
+
+. replace occupation_cat = 2  if inrange(R5270600, 201, 245)
+(316 real changes made)
+
+. replace occupation_cat = 3  if inrange(R5270600, 260, 285)
+(90 real changes made)
+
+. replace occupation_cat = 4  if inrange(R5270600, 301, 395)
+(74 real changes made)
+
+. replace occupation_cat = 5  if inrange(R5270600, 401, 575)
+(357 real changes made)
+
+. replace occupation_cat = 6  if inrange(R5270600, 580, 590)
+(2 real changes made)
+
+. replace occupation_cat = 7  if inrange(R5270600, 601, 715)
+(196 real changes made)
+
+. replace occupation_cat = 8  if inrange(R5270600, 740, 785)
+(103 real changes made)
+
+. replace occupation_cat = 9  if inrange(R5270600, 801, 802)
+(18 real changes made)
+
+. replace occupation_cat = 10 if inrange(R5270600, 821, 824)
+(7 real changes made)
+
+. replace occupation_cat = 11 if inrange(R5270600, 901, 965)
+(101 real changes made)
+
+. replace occupation_cat = 12 if inrange(R5270600, 980, 984)
+(0 real changes made)
+
+. 
+. ***Construct Occupation-level height stats and leave one out average
+. *** calculate occupation height totals and counts
+. cap drop occupation_sum
+
+. bysort occupation_cat: egen occupation_sum = total(height_81) ///
+>     if !missing(occupation_cat)
+(12 missing values generated)
+
+. cap drop occupation_n
+
+. bysort occupation_cat: egen occupation_n = count(height_81) ///
+>     if !missing(occupation_cat)
+(12 missing values generated)
+
+. 
+. *** construct leave-one-out average height
+. cap drop occupation_height
+
+. gen occupation_height = ///
+>     (occupation_sum - height_81) / (occupation_n - 1) ///
+>     if !missing(occupation_cat, height_81) & occupation_n > 1
+(12 missing values generated)
+
+.         
+.         
+. *** inspect results
+. 
+. summarize occupation_height, detail
+
+                      occupation_height
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%     69.29412       69.25491
+ 5%     69.34314       69.26471
+10%     69.73972       69.27451       Obs               1,588
+25%        70.06       69.27451       Sum of wgt.       1,588
+
+50%     70.29876                      Mean           70.35453
+                        Largest       Std. dev.      .5080213
+75%     70.66349       72.33334
+90%     70.68254       72.33334       Variance       .2580856
+95%     71.46067       72.35294       Skewness       .6223646
+99%     72.17647       72.35294       Kurtosis       5.157155
+
+. 
+. 
+. *** verify classification
+. 
+. tab occupation_cat, missing
+
+occupation_ |
+        cat |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |        324       20.25       20.25
+          2 |        316       19.75       40.00
+          3 |         90        5.62       45.62
+          4 |         74        4.62       50.25
+          5 |        357       22.31       72.56
+          6 |          2        0.12       72.69
+          7 |        196       12.25       84.94
+          8 |        103        6.44       91.38
+          9 |         18        1.12       92.50
+         10 |          7        0.44       92.94
+         11 |        101        6.31       99.25
+          . |         12        0.75      100.00
+------------+-----------------------------------
+      Total |      1,600      100.00
+
+. 
+. label define occupation_lbl ///
+>     1  "Professional and technical" ///
+>     2  "Managers and officials" ///
+>     3  "Sales workers" ///
+>     4  "Clerical workers" ///
+>     5  "Craftsmen and foremen" ///
+>     6  "Armed forces" ///
+>     7  "Operatives" ///
+>     8  "Laborers" ///
+>     9  "Farmers and farm managers" ///
+>     10 "Farm laborers" ///
+>     11 "Service workers" ///
+>     12 "Private household workers"
+
+. 
+. label values occupation_cat occupation_lbl
+
+. 
+. tab occupation_cat, missing
+
+            occupation_cat |      Freq.     Percent        Cum.
+---------------------------+-----------------------------------
+Professional and technical |        324       20.25       20.25
+    Managers and officials |        316       19.75       40.00
+             Sales workers |         90        5.62       45.62
+          Clerical workers |         74        4.62       50.25
+     Craftsmen and foremen |        357       22.31       72.56
+              Armed forces |          2        0.12       72.69
+                Operatives |        196       12.25       84.94
+                  Laborers |        103        6.44       91.38
+ Farmers and farm managers |         18        1.12       92.50
+             Farm laborers |          7        0.44       92.94
+           Service workers |        101        6.31       99.25
+                         . |         12        0.75      100.00
+---------------------------+-----------------------------------
+                     Total |      1,600      100.00
+
+. 
+. ssc install estout, replace
+checking estout consistency and verifying not already installed...
+all files already exist and are up to date.
+
+. 
+. *Table Regressions
+. 
+. eststo clear
+
+. 
+. reg ln_wage_hr height_85 height_81 age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region, vce(robust)
+
+Linear regression                               Number of obs     =      1,421
+                                                F(11, 1409)       =      12.53
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.0944
+                                                Root MSE          =     .60342
+
+-------------------------------------------------------------------------------------
+                    |               Robust
+         ln_wage_hr | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------------+----------------------------------------------------------------
+          height_85 |   .0041224   .0092184     0.45   0.655    -.0139608    .0222056
+          height_81 |   .0167203   .0092626     1.81   0.071    -.0014497    .0348903
+                age |   .0224957   .0071368     3.15   0.002     .0084957    .0364957
+mother_yrsschooling |   .0282497   .0098867     2.86   0.004     .0088554     .047644
+father_yrsschooling |   .0212524   .0073149     2.91   0.004     .0069032    .0356016
+       siblingcount |  -.0218905   .0081743    -2.68   0.007    -.0379256   -.0058555
+father_professional |   .0009919   .0005246     1.89   0.059    -.0000371    .0020209
+mother_professional |   .0008055   .0006365     1.27   0.206    -.0004432    .0020542
+                    |
+             region |
+                 2  |  -.0493448   .0437535    -1.13   0.260    -.1351739    .0364843
+                 3  |   -.115148   .0484195    -2.38   0.018    -.2101301   -.0201659
+                 4  |   -.110072   .0586797    -1.88   0.061     -.225181    .0050369
+                    |
+              _cons |  -.1415837   .5306642    -0.27   0.790    -1.182561    .8993933
+-------------------------------------------------------------------------------------
+
+. eststo m1
+
+. 
+. reg ln_wage_hr height_85 height_81 occupation_height age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region, vce(robust)
+
+Linear regression                               Number of obs     =      1,413
+                                                F(12, 1400)       =      11.33
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.1000
+                                                Root MSE          =     .60208
+
+-------------------------------------------------------------------------------------
+                    |               Robust
+         ln_wage_hr | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------------+----------------------------------------------------------------
+          height_85 |   .0033302   .0092279     0.36   0.718    -.0147718    .0214321
+          height_81 |   .0150676   .0092079     1.64   0.102    -.0029952    .0331305
+  occupation_height |   .1015877   .0446709     2.27   0.023     .0139585    .1892169
+                age |   .0213085   .0071287     2.99   0.003     .0073244    .0352926
+mother_yrsschooling |   .0270219   .0099716     2.71   0.007      .007461    .0465827
+father_yrsschooling |   .0193245   .0073707     2.62   0.009     .0048657    .0337832
+       siblingcount |   -.021408   .0081731    -2.62   0.009    -.0374409    -.005375
+father_professional |   .0010328   .0005257     1.96   0.050     1.61e-06    .0020639
+mother_professional |   .0007945    .000635     1.25   0.211    -.0004512    .0020402
+                    |
+             region |
+                 2  |  -.0503796   .0438669    -1.15   0.251    -.1364315    .0356724
+                 3  |  -.1251487   .0489103    -2.56   0.011     -.221094   -.0292034
+                 4  |  -.1036535   .0588726    -1.76   0.079    -.2191415    .0118344
+                    |
+              _cons |  -7.034881   3.117812    -2.26   0.024    -13.15097   -.9187947
+-------------------------------------------------------------------------------------
+
+. eststo m2
+
+. 
+. reg ln_wage_hr height_85 height_81 self_esteem age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region, vce(robust)
+
+Linear regression                               Number of obs     =      1,388
+                                                F(12, 1375)       =      11.77
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.0986
+                                                Root MSE          =     .60082
+
+-------------------------------------------------------------------------------------
+                    |               Robust
+         ln_wage_hr | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------------+----------------------------------------------------------------
+          height_85 |   .0057244   .0093838     0.61   0.542    -.0126837    .0241325
+          height_81 |   .0140938    .009262     1.52   0.128    -.0040754    .0322629
+        self_esteem |   .0111926   .0093905     1.19   0.234    -.0072287    .0296139
+                age |   .0252276   .0070334     3.59   0.000     .0114302     .039025
+mother_yrsschooling |   .0293613   .0100059     2.93   0.003     .0097328    .0489899
+father_yrsschooling |   .0202543   .0074161     2.73   0.006     .0057062    .0348023
+       siblingcount |  -.0248723   .0080976    -3.07   0.002    -.0407572   -.0089874
+father_professional |   .0009649   .0005286     1.83   0.068    -.0000721    .0020018
+mother_professional |   .0008147   .0006425     1.27   0.205    -.0004457    .0020752
+                    |
+             region |
+                 2  |  -.0328195   .0437812    -0.75   0.454    -.1187048    .0530657
+                 3  |  -.1077876   .0496696    -2.17   0.030    -.2052241   -.0103511
+                 4  |  -.1060754   .0594766    -1.78   0.075      -.22275    .0105992
+                    |
+              _cons |  -.4352217   .5993744    -0.73   0.468    -1.611009    .7405655
+-------------------------------------------------------------------------------------
+
+. eststo m3
+
+. 
+. reg ln_wage_hr height_85 height_81 athlete club_count age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region, vce(robust)
+
+Linear regression                               Number of obs     =      1,403
+                                                F(13, 1389)       =      12.36
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.1158
+                                                Root MSE          =     .59774
+
+-------------------------------------------------------------------------------------
+                    |               Robust
+         ln_wage_hr | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------------+----------------------------------------------------------------
+          height_85 |   .0065992   .0092886     0.71   0.478     -.011622    .0248204
+          height_81 |   .0106963    .009497     1.13   0.260    -.0079338    .0293263
+            athlete |   .1577061   .0333199     4.73   0.000     .0923434    .2230687
+         club_count |   .0355172   .0177504     2.00   0.046     .0006966    .0703378
+                age |    .021261   .0070771     3.00   0.003     .0073781    .0351439
+mother_yrsschooling |   .0220734    .009774     2.26   0.024        .0029    .0412468
+father_yrsschooling |   .0168746   .0072928     2.31   0.021     .0025685    .0311807
+       siblingcount |  -.0189482   .0080752    -2.35   0.019    -.0347892   -.0031072
+father_professional |   .0011639   .0005185     2.24   0.025     .0001468    .0021811
+mother_professional |   .0006916   .0006205     1.11   0.265    -.0005256    .0019088
+                    |
+             region |
+                 2  |  -.0587729   .0436161    -1.35   0.178    -.1443334    .0267876
+                 3  |  -.1105652   .0480844    -2.30   0.022    -.2048912   -.0162393
+                 4  |  -.0964116   .0593059    -1.63   0.104    -.2127503    .0199272
+                    |
+              _cons |   .1632439   .5255031     0.31   0.756    -.8676215    1.194109
+-------------------------------------------------------------------------------------
+
+. eststo m4
+
+. 
+. reg ln_wage_hr height_85 height_81 AFQT age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region, vce(robust)
+
+Linear regression                               Number of obs     =      1,376
+                                                F(12, 1363)       =      20.00
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.1666
+                                                Root MSE          =     .57082
+
+-------------------------------------------------------------------------------------
+                    |               Robust
+         ln_wage_hr | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------------+----------------------------------------------------------------
+          height_85 |   .0066283   .0093339     0.71   0.478    -.0116822    .0249387
+          height_81 |   .0077622   .0093391     0.83   0.406    -.0105585    .0260828
+               AFQT |   .0070546   .0006764    10.43   0.000     .0057277    .0083815
+                age |  -.0015636   .0071724    -0.22   0.827    -.0156338    .0125065
+mother_yrsschooling |   .0125325   .0095011     1.32   0.187    -.0061058    .0311708
+father_yrsschooling |   .0076281   .0070968     1.07   0.283    -.0062939      .02155
+       siblingcount |  -.0131982   .0080337    -1.64   0.101    -.0289581    .0025616
+father_professional |   .0007372    .000508     1.45   0.147    -.0002594    .0017338
+mother_professional |   .0006369   .0006055     1.05   0.293    -.0005509    .0018247
+                    |
+             region |
+                 2  |  -.0557376   .0425185    -1.31   0.190    -.1391465    .0276713
+                 3  |  -.0668008    .045581    -1.47   0.143    -.1562174    .0226158
+                 4  |  -.0723791   .0581424    -1.24   0.213    -.1864374    .0416792
+                    |
+              _cons |   1.095597   .5291207     2.07   0.039     .0576182    2.133577
+-------------------------------------------------------------------------------------
+
+. eststo m5
+
+. 
+. reg ln_wage_hr height_85 height_81 yrsschooling age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region, vce(robust)
+
+Linear regression                               Number of obs     =      1,421
+                                                F(12, 1408)       =      19.04
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.1486
+                                                Root MSE          =     .58531
+
+-------------------------------------------------------------------------------------
+                    |               Robust
+         ln_wage_hr | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------------+----------------------------------------------------------------
+          height_85 |   .0045923   .0090441     0.51   0.612     -.013149    .0223337
+          height_81 |    .013158   .0091702     1.43   0.152    -.0048306    .0311467
+       yrsschooling |   .0676135     .00768     8.80   0.000     .0525481     .082679
+                age |   .0231598   .0069325     3.34   0.001     .0095608    .0367589
+mother_yrsschooling |    .011644   .0095497     1.22   0.223    -.0070891    .0303772
+father_yrsschooling |   .0083385   .0072077     1.16   0.248    -.0058006    .0224775
+       siblingcount |  -.0113142   .0080817    -1.40   0.162    -.0271676    .0045393
+father_professional |   .0006235   .0005032     1.24   0.216    -.0003637    .0016106
+mother_professional |   .0005047   .0006006     0.84   0.401    -.0006735     .001683
+                    |
+             region |
+                 2  |  -.0274379   .0428308    -0.64   0.522     -.111457    .0565812
+                 3  |  -.0856256   .0470186    -1.82   0.069    -.1778597    .0066085
+                 4  |  -.0612545     .05688    -1.08   0.282    -.1728333    .0503242
+                    |
+              _cons |  -.5605869   .4993648    -1.12   0.262    -1.540166    .4189922
+-------------------------------------------------------------------------------------
+
+. eststo m6
+
+. 
+. reg ln_wage_hr height_85 height_81 occupation_height self_esteem athlete club_count AFQT yrsschooling age mother_yrsschooling father_yrsschooling siblingcount father_professional mother_professional i.region, vce(robust)
+
+Linear regression                               Number of obs     =      1,327
+                                                F(17, 1309)       =      15.22
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.1909
+                                                Root MSE          =     .56209
+
+-------------------------------------------------------------------------------------
+                    |               Robust
+         ln_wage_hr | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------------+----------------------------------------------------------------
+          height_85 |   .0070613   .0095476     0.74   0.460     -.011669    .0257916
+          height_81 |   .0019932   .0094145     0.21   0.832     -.016476    .0204623
+  occupation_height |   .0800994   .0402384     1.99   0.047     .0011605    .1590382
+        self_esteem |   .0072198   .0090012     0.80   0.423    -.0104386    .0248782
+            athlete |   .0708548   .0322687     2.20   0.028     .0075508    .1341588
+         club_count |  -.0254311   .0184671    -1.38   0.169    -.0616594    .0107972
+               AFQT |   .0047332   .0007562     6.26   0.000     .0032496    .0062167
+       yrsschooling |   .0396002   .0092207     4.29   0.000     .0215112    .0576893
+                age |   .0063112   .0072259     0.87   0.383    -.0078645    .0204869
+mother_yrsschooling |   .0085097   .0097427     0.87   0.383    -.0106033    .0276227
+father_yrsschooling |   .0020926   .0073059     0.29   0.775    -.0122399    .0164251
+       siblingcount |  -.0110727   .0079596    -1.39   0.164    -.0266877    .0045422
+father_professional |    .000776   .0005073     1.53   0.126    -.0002192    .0017712
+mother_professional |   .0005735   .0006022     0.95   0.341    -.0006079     .001755
+                    |
+             region |
+                 2  |  -.0359251   .0429484    -0.84   0.403    -.1201804    .0483302
+                 3  |  -.0633712   .0472141    -1.34   0.180    -.1559948    .0292525
+                 4  |  -.0473654   .0589986    -0.80   0.422    -.1631076    .0683768
+                    |
+              _cons |  -4.949508   2.815729    -1.76   0.079    -10.47334    .5743273
+-------------------------------------------------------------------------------------
+
+. eststo m7
+
+. 
+. 
+. esttab m1 m2 m3 m4 m5 m6 m7, ///
+> keep(height_85 height_81 occupation_height ///
+>          self_esteem athlete club_count AFQT yrsschooling) ///
+>     order(height_85 height_81 occupation_height ///
+>           self_esteem athlete club_count AFQT yrsschooling) ///
+>     b(%9.3f) ///
+>     se(%9.4f) ///
+>     stats(r2_a F N)
+
+----------------------------------------------------------------------------------------------------------------------------
+                      (1)             (2)             (3)             (4)             (5)             (6)             (7)   
+               ln_wage_hr      ln_wage_hr      ln_wage_hr      ln_wage_hr      ln_wage_hr      ln_wage_hr      ln_wage_hr   
+----------------------------------------------------------------------------------------------------------------------------
+height_85           0.004           0.003           0.006           0.007           0.007           0.005           0.007   
+                 (0.0092)        (0.0092)        (0.0094)        (0.0093)        (0.0093)        (0.0090)        (0.0095)   
+
+height_81           0.017           0.015           0.014           0.011           0.008           0.013           0.002   
+                 (0.0093)        (0.0092)        (0.0093)        (0.0095)        (0.0093)        (0.0092)        (0.0094)   
+
+occupatio~ht                        0.102*                                                                          0.080*  
+                                 (0.0447)                                                                        (0.0402)   
+
+self_esteem                                         0.011                                                           0.007   
+                                                 (0.0094)                                                        (0.0090)   
+
+athlete                                                             0.158***                                        0.071*  
+                                                                 (0.0333)                                        (0.0323)   
+
+club_count                                                          0.036*                                         -0.025   
+                                                                 (0.0178)                                        (0.0185)   
+
+AFQT                                                                                0.007***                        0.005***
+                                                                                 (0.0007)                        (0.0008)   
+
+yrsschooling                                                                                        0.068***        0.040***
+                                                                                                 (0.0077)        (0.0092)   
+----------------------------------------------------------------------------------------------------------------------------
+r2_a                0.087           0.092           0.091           0.108           0.159           0.141           0.180   
+F                  12.532          11.330          11.768          12.361          20.001          19.042          15.217   
+N                1421.000        1413.000        1388.000        1403.000        1376.000        1421.000        1327.000   
+----------------------------------------------------------------------------------------------------------------------------
+Standard errors in parentheses
+* p<0.05, ** p<0.01, *** p<0.001
+
+. 
+. 
+. *Close
+. 
+end of do-file
+
+. exit, clear

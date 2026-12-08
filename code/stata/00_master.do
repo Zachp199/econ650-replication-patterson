@@ -42,7 +42,6 @@ display "Run started: $S_DATE $S_TIME"
 * --- Pipeline -----------------------------------------------------------
 do "$code/01_import_clean.do"
 do "$code/02_analysis.do"
-**do "$code/03_figures.do"
 
 display "Run finished: $S_DATE $S_TIME"
 log close

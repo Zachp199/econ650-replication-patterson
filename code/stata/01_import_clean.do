@@ -167,7 +167,7 @@ keep if hispanic_black == 0
 
 count
 ***N=2439
-***2613 deleted
+***2398 deleted
 
 
 *4. Keep those with height reported in both 1981 and 1985
@@ -182,14 +182,18 @@ count
 
 keep if !missing(mother_yrsschooling, ///
     father_yrsschooling, siblingcount)
-	
+
+count
+***N=2017
+***198 deleted
+
 *6. Keep full time workers:more than 1,000 hours worked in the previous year
 
 keep if full_time == 1
 
 count
 ***N=1638
-***577 deleted
+***379 deleted
 
 *7. Keep those with a valid 1996 wage
 
