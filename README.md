@@ -28,8 +28,8 @@ econ650-replication/
 │   ├── stata/              <- 00_master.do builds the data (run first)
 │   └── r/                  <- 00_master.R runs the tables and figures (run second)
 ├── output/
-│   ├── tables/             <- generated tables (not tracked)
-│   └── figures/            <- generated figures (not tracked)
+│   ├── tables/             <- generated tables 
+│   └── figures/            <- generated figures 
 └── documentation/
     ├── paper_citation.md   <- full citation + original replication package info
     └── replication_notes.md<- decisions, deviations, and issues encountered

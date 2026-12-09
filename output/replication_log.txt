@@ -2,11 +2,11 @@
       name:  <unnamed>
        log:  C:\Users\zacha\OneDrive\Documents\GitHub\econ650-replication-patterson/output/replication_log.txt
   log type:  text
- opened on:   7 Dec 2026, 21:37:15
+ opened on:   8 Dec 2026, 17:41:33
 
 . 
 . display "Run started: $S_DATE $S_TIME"
-Run started:  7 Dec 2026 21:37:15
+Run started:  8 Dec 2026 17:41:33
 
 . 
 . * --- Pipeline -----------------------------------------------------------
@@ -360,7 +360,7 @@ R0000500  R0002500  R0007000  R0008400  R0173600  R0214800  R0304410  R1216400  
 . tempfile analysis_sample channels
 
 . save `analysis_sample'
-file C:\Users\zacha\AppData\Local\Temp\ST_a4fc_000001.tmp saved as .dta format
+file C:\Users\zacha\AppData\Local\Temp\ST_83bc_000001.tmp saved as .dta format
 
 . 
 . *Include to avoid errors with repetetive variables downloaded across datasets
@@ -711,7 +711,7 @@ infile dictionary {
 end of do-file
 
 . save `channels'
-file C:\Users\zacha\AppData\Local\Temp\ST_a4fc_000002.tmp saved as .dta format
+file C:\Users\zacha\AppData\Local\Temp\ST_83bc_000002.tmp saved as .dta format
 
 . 
 . use `analysis_sample', clear
@@ -1591,11 +1591,11 @@ end of do-file
 
 . 
 . display "Run finished: $S_DATE $S_TIME"
-Run finished:  7 Dec 2026 21:37:17
+Run finished:  8 Dec 2026 17:41:39
 
 . log close
       name:  <unnamed>
        log:  C:\Users\zacha\OneDrive\Documents\GitHub\econ650-replication-patterson/output/replication_log.txt
   log type:  text
- closed on:   7 Dec 2026, 21:37:17
+ closed on:   8 Dec 2026, 17:41:39
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
