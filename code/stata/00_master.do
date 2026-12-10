@@ -7,7 +7,7 @@
 *
 * HOW TO RUN
 *   Open Stata, change directory to the repository root:
-*       "C:\Users\zacha\OneDrive\Documents\GitHub\econ650-replication-patterson"
+*       `c(pwd)'"
 *   Then,
 *       do "code/stata/00_master.do"
 *   Nothing else needs editing: every path below is relative to the root.
@@ -18,7 +18,7 @@ set more off
 version 19                    // set to your Stata version
 * --- Project root -------------------------------------------------------
 * Globals (not locals) so the child do-files can see these paths.
-global root "C:\Users\zacha\OneDrive\Documents\GitHub\econ650-replication-patterson"
+global root 	"`c(pwd)'"
 global raw      "$root/data/raw"
 global derived  "$root/data/derived"
 global tables   "$root/output/tables"

@@ -124,7 +124,7 @@ reg ln_wage_hr height_85 height_81 occupation_height self_esteem athlete club_co
 eststo m7
 
 
-esttab m1 m2 m3 m4 m5 m6 m7, ///
+esttab m1 m2 m3 m4 m5 m6 m7 using "$tables/table7_panelA.rtf", replace ///
 keep(height_85 height_81 occupation_height ///
          self_esteem athlete club_count AFQT yrsschooling) ///
     order(height_85 height_81 occupation_height ///

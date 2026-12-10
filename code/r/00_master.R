@@ -1,11 +1,13 @@
 # ============================================================
 # Project:  econ650-replication
 # File:     00_master.R
-# Author:   [Zachary Patterson]
-# Created:  [2026-11-27]
+# Author:   Zachary Patterson
+# Created:  2026-11-27
 # Purpose:  Runs the full replication end to end.
 #
 # HOW TO RUN
+# Individual working directory with nlsy79_persico and nlsy79_channels 
+# must be loaded.
 #   From the repository root:
 #       source("code/r/00_master.R")
 #   or from a terminal:
